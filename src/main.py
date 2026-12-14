@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from src.file_readers import read_csv_file, read_excel_file
 from src.processing import filter_by_state, process_bank_operations, process_bank_search, sort_by_date
 from src.utils import get_operations_from_json
 from src.widget import get_date, mask_account_card
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def colored_input(prompt: str) -> str:
@@ -17,17 +21,17 @@ def get_operations() -> list[dict]:
         user_choice = colored_input("Введите номер источника: ").strip()
 
         if user_choice == "1":
-            operations = get_operations_from_json("data/operations.json")
+            operations = get_operations_from_json(str(BASE_DIR / "data" / "operations.json"))
             print("Выбран источник: JSON")
             return operations
 
         elif user_choice == "2":
-            operations = read_csv_file("transactions.csv")
+            operations = read_csv_file(str(BASE_DIR / "transactions.csv"))
             print("Выбран источник: CSV")
             return operations
 
         elif user_choice == "3":
-            operations = read_excel_file("transactions_excel.xlsx")
+            operations = read_excel_file(str(BASE_DIR / "transactions_excel.xlsx"))
             print("Выбран источник: XLSX")
             return operations
 
@@ -114,6 +118,7 @@ def print_operations(operations: list[dict]) -> None:
     for operation in operations:
         print()
         print(f"Дата: {get_date(operation['date'])}")
+        print(f"Описание: {operation['description']}")
 
         if "operationAmount" in operation:
             amount = operation["operationAmount"]["amount"]
@@ -123,8 +128,6 @@ def print_operations(operations: list[dict]) -> None:
             amount = operation["amount"]
             currency_name = operation["currency_name"]
             currency_code = operation["currency_code"]
-
-        print(f"Сумма: {amount} {currency_name} ({currency_code})")
 
         sender = operation.get("from")
 
@@ -143,7 +146,7 @@ def print_operations(operations: list[dict]) -> None:
             recipient = "Получатель не указан."
 
         print(f"Куда: {recipient}")
-        print(f"Описание: {operation['description']}")
+        print(f"Сумма: {amount} {currency_name} ({currency_code})")
 
     print(f"\nВсего операций: {len(operations)}")
 
